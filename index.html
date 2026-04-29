@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测测你是原神中的谁</title>
+<meta name="description" content="12道题，找到与你最契合的原神角色 - 原神人格测试">
+<meta property="og:title" content="测测你是原神中的谁">
+<meta property="og:description" content="12道题，找到与你最契合的原神角色">
+<meta property="og:type" content="website">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+@import url('https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+body {
+  font-family: 'Noto Sans SC', 'Microsoft YaHei', '微软雅黑', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a0e1a 0%, #141b33 40%, #1a1040 70%, #0d0a1a 100%);
+  color: #e8e4d8;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+#app {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 600px; min-height: 100vh;
+  padding: 40px 20px;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+}
+
+/* Start Screen */
+#start-screen { text-align: center; animation: fadeIn 1s ease; }
+#start-screen .logo {
+  font-size: 72px; margin-bottom: 20px;
+  text-shadow: 0 0 60px rgba(212, 161, 42, 0.3);
+}
+#start-screen h1 {
+  font-family: 'Noto Serif SC', 'SimSun', '宋体', serif;
+  font-size: 36px; font-weight: 900;
+  background: linear-gradient(135deg, #f0d68a, #c9a84c, #f0d68a);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 4px; margin-bottom: 12px;
+}
+#start-screen .subtitle {
+  color: #a8a0c0; font-size: 16px; font-weight: 300;
+  letter-spacing: 6px; margin-bottom: 8px;
+}
+#start-screen .desc {
+  color: #8878a0; font-size: 14px; margin-bottom: 40px;
+}
+.btn-start {
+  font-family: 'Noto Serif SC', 'SimSun', '宋体', serif;
+  font-size: 18px; font-weight: 700;
+  padding: 16px 60px; border: none; border-radius: 50px;
+  background: linear-gradient(135deg, #c9a84c, #d4a12a);
+  color: #1a1040; cursor: pointer;
+  box-shadow: 0 4px 30px rgba(212, 161, 42, 0.3);
+  transition: all 0.3s ease; letter-spacing: 4px;
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(212, 161, 42, 0.5); }
+
+/* Quiz Screen */
+#quiz-screen { width: 100%; animation: fadeIn 0.5s ease; }
+
+.progress-container {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 30px;
+}
+.progress-bar {
+  flex: 1; height: 4px; background: rgba(255,255,255,0.1);
+  border-radius: 2px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, #c9a84c, #f0d68a);
+  border-radius: 2px; transition: width 0.5s ease;
+}
+.progress-text { color: #8878a0; font-size: 14px; white-space: nowrap; }
+
+.question-card {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px); border-radius: 20px;
+  padding: 32px 28px;
+  border: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 20px;
+}
+.question-number {
+  color: #c9a84c; font-size: 13px; font-weight: 500;
+  letter-spacing: 2px; margin-bottom: 12px;
+}
+.question-text {
+  font-family: 'Noto Serif SC', 'SimSun', '宋体', serif;
+  font-size: 20px; font-weight: 700;
+  line-height: 1.6; margin-bottom: 28px;
+  color: #f0ecd8;
+}
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option {
+  padding: 16px 20px; border-radius: 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #c8c4b8; font-size: 15px; line-height: 1.6;
+  cursor: pointer; transition: all 0.3s ease;
+  position: relative; overflow: hidden;
+}
+.option:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(201, 168, 76, 0.3);
+  color: #f0ecd8;
+}
+.option.selected {
+  background: rgba(201, 168, 76, 0.15);
+  border-color: #c9a84c;
+  color: #f0ecd8;
+  box-shadow: 0 0 30px rgba(201, 168, 76, 0.1);
+}
+.option .check {
+  position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease; font-size: 12px;
+}
+.option.selected .check {
+  border-color: #c9a84c; background: #c9a84c; color: #1a1040;
+}
+
+/* Result Screen */
+#result-screen { width: 100%; text-align: center; animation: fadeIn 0.8s ease; }
+
+.result-card {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px); border-radius: 24px;
+  padding: 40px 28px;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative; overflow: hidden;
+}
+.result-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.result-card[data-element="geo"]::before { background: linear-gradient(90deg, #d4a12a, #f0d68a); }
+.result-card[data-element="anemo"]::before { background: linear-gradient(90deg, #4ac9b0, #80e8d4); }
+.result-card[data-element="electro"]::before { background: linear-gradient(90deg, #a855f7, #c084fc); }
+.result-card[data-element="dendro"]::before { background: linear-gradient(90deg, #4ade80, #86efac); }
+.result-card[data-element="pyro"]::before { background: linear-gradient(90deg, #f97316, #fb923c); }
+.result-card[data-element="hydro"]::before { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+.result-card[data-element="cryo"]::before { background: linear-gradient(90deg, #a5f3fc, #67e8f9); }
+
+.result-icon {
+  width: 120px; height: 120px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px; overflow: hidden;
+  border: 3px solid rgba(255,255,255,0.1);
+  transition: all 0.3s ease;
+}
+.result-icon img {
+  width: 100%; height: 100%; object-fit: cover;
+  display: block;
+}
+.result-card[data-element="geo"] .result-icon { background: rgba(212,161,42,0.15); box-shadow: 0 0 40px rgba(212,161,42,0.2); }
+.result-card[data-element="anemo"] .result-icon { background: rgba(74,201,176,0.15); box-shadow: 0 0 40px rgba(74,201,176,0.2); }
+.result-card[data-element="electro"] .result-icon { background: rgba(168,85,247,0.15); box-shadow: 0 0 40px rgba(168,85,247,0.2); }
+.result-card[data-element="dendro"] .result-icon { background: rgba(74,222,128,0.15); box-shadow: 0 0 40px rgba(74,222,128,0.2); }
+.result-card[data-element="pyro"] .result-icon { background: rgba(249,115,22,0.15); box-shadow: 0 0 40px rgba(249,115,22,0.2); }
+.result-card[data-element="hydro"] .result-icon { background: rgba(6,182,212,0.15); box-shadow: 0 0 40px rgba(6,182,212,0.2); }
+.result-card[data-element="cryo"] .result-icon { background: rgba(165,243,252,0.15); box-shadow: 0 0 40px rgba(165,243,252,0.2); }
+
+.result-card[data-element="geo"]:hover .result-icon { border-color: #d4a12a; }
+.result-card[data-element="anemo"]:hover .result-icon { border-color: #4ac9b0; }
+.result-card[data-element="electro"]:hover .result-icon { border-color: #a855f7; }
+.result-card[data-element="dendro"]:hover .result-icon { border-color: #4ade80; }
+.result-card[data-element="pyro"]:hover .result-icon { border-color: #f97316; }
+.result-card[data-element="hydro"]:hover .result-icon { border-color: #06b6d4; }
+.result-card[data-element="cryo"]:hover .result-icon { border-color: #a5f3fc; }
+
+.result-title {
+  font-family: 'Noto Serif SC', 'SimSun', '宋体', serif;
+  font-size: 14px; color: #8878a0; letter-spacing: 4px; margin-bottom: 4px;
+}
+.result-name {
+  font-family: 'Noto Serif SC', 'SimSun', '宋体', serif;
+  font-size: 32px; font-weight: 900; margin-bottom: 4px;
+  background: linear-gradient(135deg, #f0d68a, #c9a84c);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.result-element {
+  font-size: 13px; color: #8878a0; margin-bottom: 24px;
+}
+.result-element span {
+  display: inline-block; padding: 4px 16px; border-radius: 20px;
+  background: rgba(255,255,255,0.06); font-size: 12px; letter-spacing: 2px;
+}
+.result-quote {
+  font-family: 'Noto Serif SC', 'SimSun', '宋体', serif;
+  font-size: 16px; font-style: italic; color: #c9a84c;
+  padding: 16px 0; margin-bottom: 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  line-height: 1.8;
+}
+.result-desc {
+  color: #b0a8c8; font-size: 15px; line-height: 1.9;
+  text-align: left; margin-bottom: 24px;
+}
+
+.score-section { text-align: left; margin-bottom: 28px; }
+.score-section h3 {
+  font-size: 13px; color: #8878a0; letter-spacing: 2px;
+  margin-bottom: 12px; font-weight: 400;
+}
+.score-bar { margin-bottom: 8px; }
+.score-bar .label {
+  display: flex; justify-content: space-between;
+  font-size: 13px; margin-bottom: 4px;
+}
+.score-bar .label .name { color: #b0a8c8; }
+.score-bar .label .pct { color: #8878a0; }
+.score-bar .track {
+  height: 4px; background: rgba(255,255,255,0.06);
+  border-radius: 2px; overflow: hidden;
+}
+.score-bar .fill {
+  height: 100%; border-radius: 2px;
+  transition: width 1s ease;
+}
+.btn-retry {
+  font-family: 'Noto Sans SC', 'Microsoft YaHei', '微软雅黑', sans-serif;
+  font-size: 15px; font-weight: 500;
+  padding: 14px 48px; border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 50px;
+  background: rgba(201,168,76,0.1);
+  color: #c9a84c; cursor: pointer;
+  transition: all 0.3s ease; letter-spacing: 2px;
+}
+.btn-retry:hover { background: rgba(201,168,76,0.2); border-color: #c9a84c; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+.slide-in { animation: slideIn 0.4s ease; }
+
+.hidden { display: none !important; }
+
+/* Responsive */
+@media (max-width: 480px) {
+  #app { padding: 24px 16px; }
+  #start-screen h1 { font-size: 28px; }
+  .question-card { padding: 24px 20px; }
+  .question-text { font-size: 18px; }
+  .option { font-size: 14px; padding: 14px 16px; }
+  .result-card { padding: 30px 20px; }
+  .result-name { font-size: 26px; }
+}
+
+/* Disable text selection on mobile */
+body { -webkit-tap-highlight-color: transparent; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div id="app">
+  <!-- Start -->
+  <div id="start-screen">
+    <div class="logo">⚔️</div>
+    <h1>测测你是原神中的谁</h1>
+    <div class="subtitle">— PERSONALITY QUIZ —</div>
+    <div class="desc">12道题，找到与你最契合的角色</div>
+    <button class="btn-start" onclick="startQuiz()">开始测试</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz-screen" class="hidden">
+    <div class="progress-container">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text"></div>
+    </div>
+    <div id="question-container"></div>
+  </div>
+
+  <!-- Result -->
+  <div id="result-screen" class="hidden"></div>
+</div>
+
+<script>
+const characters = [
+  {
+    id: 'zhongli', name: '钟离', title: '尘世闲游',
+    element: '岩', elementClass: 'geo',
+    img: 'images/zhongli.png',
+    quote: '「契约既成，食言者当受食岩之罚。」',
+    desc: '你像钟离一样沉稳可靠、博学多闻。你重视契约与承诺，做事稳健而有条理，是朋友们最信赖的依靠。你享受安静平淡的生活，品茶听书，但胸中自有丘壑——你只是选择在关键时刻才出手。',
+    color: '#d4a12a'
+  },
+  {
+    id: 'venti', name: '温迪', title: '风色诗人',
+    element: '风', elementClass: 'anemo',
+    img: 'images/venti.png',
+    quote: '「风带来故事的种子，时间使之发芽。」',
+    desc: '你像温迪一样自由洒脱、随性自在。你热爱生活与冒险，不喜欢被规则束缚。你总能给周围的人带来欢乐与温暖，但你也有着一颗细腻的心，懂得用诗意的方式表达内心的情感。',
+    color: '#4ac9b0'
+  },
+  {
+    id: 'raiden', name: '雷电将军', title: '一心净土',
+    element: '雷', elementClass: 'electro',
+    img: 'images/raiden.png',
+    quote: '「永恒令时间无限延展，梦想使每一个刻度都熠熠生辉。」',
+    desc: '你像雷电将军一样威严果决、意志坚定。你天生具有领导力，追求极致与永恒。你对自己和他人都有很高的标准，但在那坚硬的外壳之下，隐藏着一颗柔软而执着的心。',
+    color: '#a855f7'
+  },
+  {
+    id: 'nahida', name: '纳西妲', title: '白草净华',
+    element: '草', elementClass: 'dendro',
+    img: 'images/nahida.png',
+    quote: '「知识是无价的财富，但它也需要被正确使用。」',
+    desc: '你像纳西妲一样聪慧温柔、充满好奇心。你热爱知识与学习，总是用智慧和同理心去理解这个世界。你虽然看起来柔柔弱弱，但内心有着无比坚定的信念和勇气。',
+    color: '#4ade80'
+  },
+  {
+    id: 'hutao', name: '胡桃', title: '雪霁梅香',
+    element: '火', elementClass: 'pyro',
+    img: 'images/hutao.png',
+    quote: '「生死边缘，胡闹一下——反正最后都要到这里来。」',
+    desc: '你像胡桃一样古灵精怪、活力四射。你幽默风趣，喜欢开玩笑，总能用独特的视角看待世界。你对生死有着自己深刻的理解，用欢笑面对一切——这份通透让你与众不同。',
+    color: '#f97316'
+  },
+  {
+    id: 'tartaglia', name: '达达利亚', title: '公子',
+    element: '水', elementClass: 'hydro',
+    img: 'images/tartaglia.png',
+    quote: '「在真正的强者面前，一切阴谋诡计都是徒劳。」',
+    desc: '你像达达利亚一样热血好战、追求挑战。你享受着每一次冒险与战斗，不断突破自己的极限。你重视家人和朋友，在那激烈好斗的外表下，其实有着非常温柔的一面。',
+    color: '#06b6d4'
+  },
+  {
+    id: 'ganyu', name: '甘雨', title: '循循守月',
+    element: '冰', elementClass: 'cryo',
+    img: 'images/ganyu.png',
+    quote: '「为了璃月的繁荣，我愿意付出一切。」',
+    desc: '你像甘雨一样勤奋温柔、责任心强。你总是认真对待每一项工作，温柔地对待每一个人。但别忘了，偶尔也要给自己一些放松的时间——你值得被温柔以待。',
+    color: '#a5f3fc'
+  },
+  {
+    id: 'xiao', name: '魈', title: '护法夜叉',
+    element: '风', elementClass: 'anemo',
+    img: 'images/xiao.png',
+    quote: '「诸行无常，一切皆苦。但我在此。」',
+    desc: '你像魈一样孤傲坚韧、守护信念。你不善言辞，但你的行动比言语更有力。你独自承担着责任，默默守护着重要的人和事。你的内心强大而温柔，值得所有人信赖。',
+    color: '#2dd4bf'
+  }
+];
+
+const questions = [
+  {
+    q: '周末你最想做什么？',
+    answers: [
+      { t: '参观博物馆或历史古迹', c: 'zhongli' },
+      { t: '约朋友去郊游野餐', c: 'venti' },
+      { t: '在家练武或磨炼技艺', c: 'raiden' },
+      { t: '泡在书店或图书馆', c: 'nahida' }
+    ]
+  },
+  {
+    q: '朋友最常怎么形容你？',
+    answers: [
+      { t: '"有你在就特别安心"', c: 'zhongli' },
+      { t: '"跟你在一起好开心"', c: 'venti' },
+      { t: '"你气场好强啊"', c: 'raiden' },
+      { t: '"你好温柔好聪明"', c: 'nahida' }
+    ]
+  },
+  {
+    q: '你更认同哪句话？',
+    answers: [
+      { t: '「言必信，行必果」', c: 'zhongli' },
+      { t: '「人生得意须尽欢」', c: 'venti' },
+      { t: '「不以规矩，不成方圆」', c: 'raiden' },
+      { t: '「学无止境」', c: 'nahida' }
+    ]
+  },
+  {
+    q: '你的日常画风更接近？',
+    answers: [
+      { t: '到处搞怪恶作剧，嘻嘻哈哈', c: 'hutao' },
+      { t: '训练场上挥汗如雨', c: 'tartaglia' },
+      { t: '办公室认真处理文件', c: 'ganyu' },
+      { t: '独自在屋顶吹风发呆', c: 'xiao' }
+    ]
+  },
+  {
+    q: '你怎么处理坏情绪？',
+    answers: [
+      { t: '用玩笑和打闹掩饰过去', c: 'hutao' },
+      { t: '找人痛快打一场', c: 'tartaglia' },
+      { t: '加倍工作转移注意力', c: 'ganyu' },
+      { t: '一个人静静消化', c: 'xiao' }
+    ]
+  },
+  {
+    q: '你最珍视的东西是？',
+    answers: [
+      { t: '家人朋友的陪伴和欢笑', c: 'hutao' },
+      { t: '不断挑战和变强的机会', c: 'tartaglia' },
+      { t: '和平安稳的日常生活', c: 'ganyu' },
+      { t: '守护重要之人的承诺', c: 'xiao' }
+    ]
+  },
+  {
+    q: '你向往什么样的关系？',
+    answers: [
+      { t: '细水长流，相濡以沫', c: 'zhongli' },
+      { t: '热烈欢快，每天新鲜', c: 'hutao' },
+      { t: '并肩作战，共同成长', c: 'tartaglia' },
+      { t: '灵魂共鸣，心有灵犀', c: 'nahida' }
+    ]
+  },
+  {
+    q: '别人对你的第一印象是？',
+    answers: [
+      { t: '自由不羁，难以捉摸', c: 'venti' },
+      { t: '高冷严肃，不敢靠近', c: 'raiden' },
+      { t: '温柔礼貌，大家风范', c: 'ganyu' },
+      { t: '沉默寡言，神秘莫测', c: 'xiao' }
+    ]
+  },
+  {
+    q: '你更偏好哪种行事风格？',
+    answers: [
+      { t: '以静制动，后发制人', c: 'zhongli' },
+      { t: '全力出击，不留余地', c: 'tartaglia' },
+      { t: '统筹全局，稳妥推进', c: 'ganyu' },
+      { t: '迅捷精准，一击必中', c: 'xiao' }
+    ]
+  },
+  {
+    q: '你最想拥有哪种力量？',
+    answers: [
+      { t: '乘风而行，去任何想去的地方', c: 'venti' },
+      { t: '掌控雷霆，裁决一切', c: 'raiden' },
+      { t: '看透生死，笑对一切', c: 'hutao' },
+      { t: '洞悉万物，通晓一切知识', c: 'nahida' }
+    ]
+  },
+  {
+    q: '做决定时你更看重？',
+    answers: [
+      { t: '过去的经验和教训', c: 'zhongli' },
+      { t: '当下的快乐和感受', c: 'venti' },
+      { t: '规则与秩序', c: 'raiden' },
+      { t: '未来的可能和成长', c: 'nahida' }
+    ]
+  },
+  {
+    q: '哪句话最能代表你的信念？',
+    answers: [
+      { t: '"活着就要开开心心的！"', c: 'hutao' },
+      { t: '"不挑战怎么知道极限在哪"', c: 'tartaglia' },
+      { t: '"做好每一件分内之事"', c: 'ganyu' },
+      { t: '"守护比被守护更幸福"', c: 'xiao' }
+    ]
+  }
+];
+
+let currentQ = 0;
+let scores = {};
+
+function initStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const star = document.createElement('div');
+    const size = Math.random() * 2 + 1;
+    star.style.cssText = `
+      position:absolute; left:${Math.random()*100}%; top:${Math.random()*100}%;
+      width:${size}px; height:${size}px; background:#fff; border-radius:50%;
+      opacity:${Math.random()*0.7+0.3};
+      animation:twinkle ${2+Math.random()*4}s ease-in-out infinite alternate;
+      animation-delay:${Math.random()*3}s;
+    `;
+    container.appendChild(star);
+  }
+}
+const style = document.createElement('style');
+style.textContent = `
+@keyframes twinkle { from { opacity:0.3; transform:scale(1); } to { opacity:1; transform:scale(1.3); } }
+`;
+document.head.appendChild(style);
+initStars();
+
+function startQuiz() {
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  currentQ = 0;
+  scores = {};
+  characters.forEach(c => scores[c.id] = 0);
+  showQuestion();
+}
+
+function showQuestion() {
+  const container = document.getElementById('question-container');
+  const q = questions[currentQ];
+  const total = questions.length;
+
+  const answered = currentQ;
+  document.getElementById('progress-fill').style.width = `${(answered / (total - 1)) * 100}%`;
+  document.getElementById('progress-text').textContent = `${currentQ + 1} / ${total}`;
+
+  container.innerHTML = `
+    <div class="question-card slide-in">
+      <div class="question-number">QUESTION ${currentQ + 1}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">
+        ${q.answers.map((a, i) => `
+          <div class="option" data-index="${i}" onclick="selectOption(this, ${i})">
+            ${a.t}
+            <span class="check">✓</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function selectOption(el, idx) {
+  const parent = el.closest('.options');
+  parent.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const charId = questions[currentQ].answers[idx].c;
+  scores[charId] = (scores[charId] || 0) + 1;
+
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ < questions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }, 350);
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.remove('hidden');
+
+  const sorted = [...characters].map(c => ({
+    ...c,
+    score: scores[c.id] || 0
+  })).sort((a, b) => b.score - a.score);
+
+  const result = sorted[0];
+
+  const container = document.getElementById('result-screen');
+
+  const maxPerChar = 6;
+  const scorePercent = Math.round((result.score / maxPerChar) * 100);
+
+  const top3 = sorted.slice(0, 4);
+
+  container.innerHTML = `
+    <div class="result-card slide-in" data-element="${result.elementClass}">
+      <div class="result-icon"><img src="${result.img}" alt="${result.name}"></div>
+      <div class="result-title">✦ 你与「${result.name}」的契合度</div>
+      <div class="result-name">${result.name}</div>
+      <div class="result-element"><span>${result.element} · ${result.title}</span></div>
+      <div class="result-quote">${result.quote}</div>
+      <div class="result-desc">${result.desc}</div>
+
+      <div class="score-section">
+        <h3>— 匹配度排行 —</h3>
+        ${top3.map((c, i) => {
+          const pct = Math.round((c.score / maxPerChar) * 100);
+          const colors = ['#c9a84c','#a8a0c0','#8878a0'];
+          return `
+            <div class="score-bar">
+              <div class="label">
+                <span class="name">${i === 0 ? '🏆 ' : ''}${c.name}</span>
+                <span class="pct">${pct}%</span>
+              </div>
+              <div class="track">
+                <div class="fill" style="width:${pct}%;background:${colors[i]||'#8878a0'}"></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <button class="btn-retry" onclick="retry()">重新测试</button>
+    </div>
+  `;
+}
+
+function retry() {
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
